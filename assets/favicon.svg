@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Vins GeoHealth favicon</title>
+  <desc>A simplified leaf-and-globe V crossed by a health pulse.</desc>
+  <path d="M249 441 459 57" fill="none" stroke="#0A3D62" stroke-linecap="round" stroke-width="76"/>
+  <circle cx="335" cy="214" r="158" fill="#0A3D62"/>
+  <path d="M57 53c32 122 113 310 192 388C78 389 4 179 57 53Z" fill="#2E8B57"/>
+  <path d="M28 252h69l22-10 20 18 21-55 21 101 23-54h74l24-13 20 24 21-52 19 85 21-44h104"
+        fill="none" stroke="#21A1FF" stroke-linecap="round" stroke-linejoin="round" stroke-width="11"/>
+  <circle cx="302" cy="239" r="15" fill="#FFFFFF"/>
+  <circle cx="302" cy="239" r="9" fill="#21A1FF"/>
+</svg>

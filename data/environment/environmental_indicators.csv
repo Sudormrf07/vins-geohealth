@@ -1,0 +1,61 @@
+indicator,country,iso_alpha,value,unit
+Air Quality,Brazil,BRA,12.2,annual PM2.5 (µg/m³)
+Air Quality,Canada,CAN,7.1,annual PM2.5 (µg/m³)
+Air Quality,China,CHN,31.0,annual PM2.5 (µg/m³)
+Air Quality,Democratic Republic of the Congo,COD,25.0,annual PM2.5 (µg/m³)
+Air Quality,Egypt,EGY,34.0,annual PM2.5 (µg/m³)
+Air Quality,France,FRA,9.5,annual PM2.5 (µg/m³)
+Air Quality,Ghana,GHA,22.8,annual PM2.5 (µg/m³)
+Air Quality,India,IND,44.6,annual PM2.5 (µg/m³)
+Air Quality,Kenya,KEN,18.6,annual PM2.5 (µg/m³)
+Air Quality,Nigeria,NGA,26.1,annual PM2.5 (µg/m³)
+Air Quality,United States,USA,8.4,annual PM2.5 (µg/m³)
+Air Quality,South Africa,ZAF,19.2,annual PM2.5 (µg/m³)
+Water Access,Brazil,BRA,98.0,population with access (%)
+Water Access,Canada,CAN,99.0,population with access (%)
+Water Access,China,CHN,96.0,population with access (%)
+Water Access,Democratic Republic of the Congo,COD,48.0,population with access (%)
+Water Access,Egypt,EGY,99.0,population with access (%)
+Water Access,France,FRA,99.0,population with access (%)
+Water Access,Ghana,GHA,85.0,population with access (%)
+Water Access,India,IND,95.0,population with access (%)
+Water Access,Kenya,KEN,68.2,population with access (%)
+Water Access,Nigeria,NGA,78.1,population with access (%)
+Water Access,United States,USA,99.0,population with access (%)
+Water Access,South Africa,ZAF,92.0,population with access (%)
+CO₂ Emissions,Brazil,BRA,2.3,metric tons per capita
+CO₂ Emissions,Canada,CAN,14.2,metric tons per capita
+CO₂ Emissions,China,CHN,8.0,metric tons per capita
+CO₂ Emissions,Democratic Republic of the Congo,COD,0.1,metric tons per capita
+CO₂ Emissions,Egypt,EGY,2.5,metric tons per capita
+CO₂ Emissions,France,FRA,4.6,metric tons per capita
+CO₂ Emissions,Ghana,GHA,0.7,metric tons per capita
+CO₂ Emissions,India,IND,1.9,metric tons per capita
+CO₂ Emissions,Kenya,KEN,0.4,metric tons per capita
+CO₂ Emissions,Nigeria,NGA,0.6,metric tons per capita
+CO₂ Emissions,United States,USA,14.9,metric tons per capita
+CO₂ Emissions,South Africa,ZAF,7.0,metric tons per capita
+Forest Cover,Brazil,BRA,59.0,land area (%)
+Forest Cover,Canada,CAN,38.0,land area (%)
+Forest Cover,China,CHN,23.0,land area (%)
+Forest Cover,Democratic Republic of the Congo,COD,67.0,land area (%)
+Forest Cover,Egypt,EGY,0.1,land area (%)
+Forest Cover,France,FRA,31.0,land area (%)
+Forest Cover,Ghana,GHA,35.0,land area (%)
+Forest Cover,India,IND,24.0,land area (%)
+Forest Cover,Kenya,KEN,7.0,land area (%)
+Forest Cover,Nigeria,NGA,24.0,land area (%)
+Forest Cover,United States,USA,34.0,land area (%)
+Forest Cover,South Africa,ZAF,8.0,land area (%)
+Sanitation Access,Brazil,BRA,55.0,population with access (%)
+Sanitation Access,Canada,CAN,99.0,population with access (%)
+Sanitation Access,China,CHN,69.0,population with access (%)
+Sanitation Access,Democratic Republic of the Congo,COD,16.0,population with access (%)
+Sanitation Access,Egypt,EGY,57.0,population with access (%)
+Sanitation Access,France,FRA,98.0,population with access (%)
+Sanitation Access,Ghana,GHA,25.0,population with access (%)
+Sanitation Access,India,IND,63.0,population with access (%)
+Sanitation Access,Kenya,KEN,30.0,population with access (%)
+Sanitation Access,Nigeria,NGA,33.0,population with access (%)
+Sanitation Access,United States,USA,99.0,population with access (%)
+Sanitation Access,South Africa,ZAF,74.0,population with access (%)

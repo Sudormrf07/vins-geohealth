@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Vins GeoHealth logo</title>
+  <desc>A green leaf and navy globe form a V, crossed by a blue health pulse and data node.</desc>
+  <defs>
+    <clipPath id="globe">
+      <circle cx="335" cy="214" r="158"/>
+    </clipPath>
+  </defs>
+  <path d="M249 441 459 57" fill="none" stroke="#0A3D62" stroke-linecap="round" stroke-width="76"/>
+  <circle cx="335" cy="214" r="158" fill="#0A3D62"/>
+  <g clip-path="url(#globe)" fill="none" opacity=".66" stroke="#749FBE" stroke-width="2">
+    <path d="M187 132c84-17 212-17 296 0"/>
+    <path d="M181 184c91-11 217-11 308 0"/>
+    <path d="M177 238c95 0 222 0 316 0"/>
+    <path d="M181 291c91 11 217 11 308 0"/>
+    <path d="M187 343c84 17 212 17 296 0"/>
+    <ellipse cx="335" cy="214" rx="46" ry="158"/>
+    <ellipse cx="335" cy="214" rx="94" ry="158"/>
+    <ellipse cx="335" cy="214" rx="140" ry="158"/>
+  </g>
+  <circle cx="335" cy="214" r="158" fill="none" stroke="#749FBE" stroke-opacity=".75" stroke-width="2"/>
+  <path d="M57 53c32 122 113 310 192 388C78 389 4 179 57 53Z" fill="#2E8B57"/>
+  <path d="M71 84c39 112 106 253 160 326" fill="none" stroke="#8BC7A0" stroke-linecap="round" stroke-width="4"/>
+  <path d="M28 252h69l22-10 20 18 21-55 21 101 23-54h74l24-13 20 24 21-52 19 85 21-44h104"
+        fill="none" stroke="#21A1FF" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+  <circle cx="302" cy="239" r="12" fill="#FFFFFF"/>
+  <circle cx="302" cy="239" r="7" fill="#21A1FF"/>
+</svg>
