@@ -97,6 +97,7 @@ WORLD_BANK_POPULATION_FILENAME = "population_world_bank.csv"
 WORLD_BANK_HEALTH_EXPENDITURE_FILENAME = "health_expenditure_world_bank.csv"
 WORLD_BANK_WATER_ACCESS_FILENAME = "water_access_world_bank.csv"
 WORLD_BANK_FOREST_COVER_FILENAME = "forest_cover_world_bank.csv"
+OWID_AIR_QUALITY_FILENAME = "air_quality_owid.csv"
 WORLD_BANK_LIFE_EXPECTANCY_PATH = (
     Path(__file__).resolve().parents[1]
     / "data"
@@ -131,6 +132,13 @@ WORLD_BANK_FOREST_COVER_PATH = (
     / "environment"
     / "real_data"
     / WORLD_BANK_FOREST_COVER_FILENAME
+)
+OWID_AIR_QUALITY_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "data"
+    / "environment"
+    / "real_data"
+    / OWID_AIR_QUALITY_FILENAME
 )
 WORLD_BANK_LIFE_EXPECTANCY_COLUMNS = (
     "country_name",
@@ -191,6 +199,18 @@ LATEST_FOREST_COVER_COLUMNS = (
     "Country Code",
     "Latest Available Year",
     "Forest Cover Percentage",
+)
+OWID_AIR_QUALITY_COLUMNS = (
+    "country_name",
+    "country_code",
+    "year",
+    "pm25_value",
+)
+LATEST_OWID_AIR_QUALITY_COLUMNS = (
+    "Country Name",
+    "Country Code",
+    "Latest Available Year",
+    "PM2.5 Value",
 )
 
 _WORLD_BANK_AGGREGATE_CODES = frozenset(
@@ -319,6 +339,29 @@ _FOREST_COVER_ALIASES = frozenset(
         "forest area percentage of land area",
     }
 )
+_OWID_AIR_QUALITY_ALIASES = frozenset(
+    {
+        "pm2 5 air pollution mean annual exposure micrograms per cubic meter",
+        "pm25 air pollution mean annual exposure micrograms per cubic meter",
+        "pm2 5 mean annual exposure",
+        "pm25 mean annual exposure",
+        "pm2 5 value",
+        "pm25 value",
+        "air quality",
+    }
+)
+_OWID_AGGREGATE_NAMES = _WORLD_BANK_AGGREGATE_NAMES | frozenset(
+    {
+        "africa",
+        "asia",
+        "europe",
+        "oceania",
+        "south america",
+        "central america",
+        "european union",
+        "world (excluding antarctica)",
+    }
+)
 _HEALTH_EXPENDITURE_INDICATOR_CODE = "SH.XPD.CHEX.GD.ZS"
 _WATER_ACCESS_INDICATOR_CODE = "SH.H2O.BASW.ZS"
 _FOREST_COVER_INDICATOR_CODE = "AG.LND.FRST.ZS"
@@ -398,13 +441,14 @@ def _integrate_latest_world_bank_values(
     country_value_column: str,
     world_bank_value_column: str,
     world_bank_year_column: str = "Latest Year",
+    source: str = "World Bank",
 ) -> pd.DataFrame:
     latest = latest_data.copy()
     latest["_country_key"] = (
         latest["Country Name"].astype("string").str.strip().str.casefold()
     )
     if latest["_country_key"].duplicated().any():
-        raise ValueError(f"World Bank {indicator} data has ambiguous country names.")
+        raise ValueError(f"{source} {indicator} data has ambiguous country names.")
 
     integrated = country_data.copy()
     integrated["_country_key"] = (
@@ -414,7 +458,7 @@ def _integrate_latest_world_bank_values(
     matched = integrated["_country_key"].isin(value_by_country.index)
     if not matched.any():
         raise ValueError(
-            f"World Bank {indicator} data has no countries in common "
+            f"{source} {indicator} data has no countries in common "
             "with the country indicator dataset."
         )
 
@@ -429,7 +473,7 @@ def _integrate_latest_world_bank_values(
     }
     real_countries = integrated.loc[matched, "country"].tolist()
     integrated = integrated.drop(columns="_country_key")
-    integrated.attrs[f"{country_value_column}_source"] = "World Bank"
+    integrated.attrs[f"{country_value_column}_source"] = source
     integrated.attrs[f"{country_value_column}_real_countries"] = real_countries
     integrated.attrs[f"{country_value_column}_latest_years"] = latest_years
     return integrated
@@ -443,6 +487,7 @@ def load_country_data(
     use_real_world_bank_health_expenditure: bool = False,
     use_real_world_bank_water_access: bool = False,
     use_real_world_bank_forest_cover: bool = False,
+    use_real_owid_air_quality: bool = False,
 ) -> pd.DataFrame:
     """Load normalized country indicators, creating an illustrative CSV if needed.
 
@@ -453,6 +498,7 @@ def load_country_data(
     replaces the existing value with the latest basic drinking water services
     observation when available. Forest-cover data is similarly opt-in, with
     illustrative values retained when source observations are unavailable.
+    OWID PM2.5 data is also opt-in so other callers retain existing values.
     """
     root = (
         Path(data_dir)
@@ -584,6 +630,28 @@ def load_country_data(
                 error,
             )
             country_data.attrs["forest_cover_load_error"] = str(error)
+    if use_real_owid_air_quality:
+        air_quality_file = (
+            root / "environment" / "real_data" / OWID_AIR_QUALITY_FILENAME
+        )
+        try:
+            latest_data = load_latest_owid_air_quality_data(air_quality_file)
+            country_data = _integrate_latest_world_bank_values(
+                country_data,
+                latest_data,
+                indicator="PM2.5 air quality",
+                country_value_column="air_quality",
+                world_bank_value_column="PM2.5 Value",
+                world_bank_year_column="Latest Available Year",
+                source="Our World in Data",
+            )
+        except (OSError, ValueError) as error:
+            logger.warning(
+                "Our World in Data PM2.5 air quality is unavailable; using "
+                "illustrative values where needed: %s",
+                error,
+            )
+            country_data.attrs["air_quality_load_error"] = str(error)
     return country_data
 
 
@@ -2142,3 +2210,212 @@ def load_latest_world_bank_forest_cover_data(
         .reset_index(drop=True)
     )
     return latest.loc[:, LATEST_FOREST_COVER_COLUMNS]
+
+
+def _find_owid_column(
+    data: pd.DataFrame,
+    aliases: frozenset[str],
+    label: str,
+    *,
+    required: bool = True,
+) -> str | None:
+    matches = [
+        column
+        for column in data.columns
+        if _normalize_column_name(column) in aliases
+    ]
+    if len(matches) > 1:
+        raise ValueError(
+            "Our World in Data CSV has ambiguous "
+            f"{label} columns: {', '.join(str(column) for column in matches)}."
+        )
+    if not matches:
+        if required:
+            raise ValueError(f"Our World in Data CSV is missing the {label} column.")
+        return None
+    return str(matches[0])
+
+
+def _validate_owid_air_quality_data(data: pd.DataFrame) -> pd.DataFrame:
+    missing_columns = [
+        column for column in OWID_AIR_QUALITY_COLUMNS if column not in data
+    ]
+    if missing_columns:
+        raise ValueError(
+            "Our World in Data PM2.5 records are missing columns: "
+            + ", ".join(missing_columns)
+            + "."
+        )
+    if data.empty:
+        raise ValueError("Our World in Data CSV contains no PM2.5 observations.")
+
+    country_names = data["country_name"].astype("string").str.strip()
+    country_codes = data["country_code"].astype("string").str.strip().str.upper()
+    country_codes = country_codes.mask(
+        country_codes.isna() | country_codes.eq(""), pd.NA
+    )
+    year_strings = data["year"].astype("string").str.strip()
+    year_digits = year_strings.str.extract(
+        r"^(?:YR)?(\d{4})(?:\.0+)?$", flags=re.IGNORECASE, expand=False
+    )
+    years = pd.to_numeric(year_digits, errors="coerce")
+
+    raw_values = data["pm25_value"].astype("string").str.strip()
+    missing_values = raw_values.isna() | raw_values.str.casefold().isin(
+        _MISSING_VALUE_MARKERS
+    )
+    values = pd.to_numeric(raw_values.mask(missing_values), errors="coerce")
+    valid_measurements = values.map(
+        lambda value: pd.notna(value)
+        and isfinite(float(value))
+        and float(value) >= 0
+    )
+    valid_rows = (
+        country_names.notna()
+        & country_names.ne("")
+        & years.notna()
+        & valid_measurements
+    )
+    if not valid_rows.any():
+        raise ValueError(
+            "Our World in Data CSV contains no valid country-level PM2.5 "
+            "observations."
+        )
+
+    records = pd.DataFrame(
+        {
+            "country_name": country_names.loc[valid_rows],
+            "country_code": country_codes.loc[valid_rows],
+            "year": years.loc[valid_rows].astype(int),
+            "pm25_value": values.loc[valid_rows].astype(float),
+        }
+    ).reset_index(drop=True)
+    records["_country_key"] = records["country_name"].str.casefold()
+
+    duplicate_groups = records.groupby(
+        ["_country_key", "year"], sort=False
+    )["pm25_value"].nunique()
+    if (duplicate_groups > 1).any():
+        raise ValueError(
+            "Our World in Data CSV contains conflicting duplicate PM2.5 "
+            "records for a country and year."
+        )
+
+    records["_has_code"] = records["country_code"].notna()
+    records = (
+        records.sort_values(
+            ["_country_key", "year", "_has_code"],
+            ascending=[True, True, False],
+            kind="mergesort",
+        )
+        .drop_duplicates(["_country_key", "year"], keep="first")
+        .sort_values(
+            ["country_name", "year"],
+            key=lambda values: (
+                values.str.casefold()
+                if values.name == "country_name"
+                else values
+            ),
+        )
+        .reset_index(drop=True)
+    )
+    return records.loc[:, OWID_AIR_QUALITY_COLUMNS]
+
+
+def load_owid_air_quality_data(
+    data_path: str | Path | None = None,
+) -> pd.DataFrame:
+    """Load and validate long-format Our World in Data PM2.5 observations.
+
+    Rows with missing identifiers, years, or measurements and measurements
+    that are nonnumeric, non-finite, or negative are skipped. Missing country
+    codes are retained as missing values and do not prevent country matching.
+    Identical duplicate country-year observations are collapsed; conflicting
+    duplicate measurements are rejected.
+    """
+    source_file = OWID_AIR_QUALITY_PATH if data_path is None else Path(data_path)
+    if not source_file.is_file():
+        logger.warning("Our World in Data PM2.5 CSV is unavailable: %s", source_file)
+        raise FileNotFoundError(
+            f"Our World in Data PM2.5 CSV not found: {source_file}"
+        )
+
+    logger.info("Loading Our World in Data PM2.5 CSV: %s", source_file)
+    try:
+        raw_data = pd.read_csv(
+            source_file,
+            dtype="string",
+            encoding="utf-8-sig",
+        )
+    except (UnicodeDecodeError, pd.errors.EmptyDataError, pd.errors.ParserError) as error:
+        raise ValueError(f"Could not parse Our World in Data CSV: {error}") from error
+
+    country_name_column = _find_owid_column(
+        raw_data, _COUNTRY_NAME_ALIASES | frozenset({"entity"}), "Entity"
+    )
+    country_code_column = _find_owid_column(
+        raw_data, _COUNTRY_CODE_ALIASES | frozenset({"code"}), "Code", required=False
+    )
+    year_column = _find_owid_column(raw_data, _YEAR_ALIASES, "Year")
+    value_column = _find_owid_column(
+        raw_data, _OWID_AIR_QUALITY_ALIASES, "PM2.5 Value"
+    )
+    raw_records = pd.DataFrame(
+        {
+            "country_name": raw_data[country_name_column],
+            "country_code": (
+                raw_data[country_code_column]
+                if country_code_column is not None
+                else pd.Series(pd.NA, index=raw_data.index, dtype="string")
+            ),
+            "year": raw_data[year_column],
+            "pm25_value": raw_data[value_column],
+        },
+        index=raw_data.index,
+    )
+    records = _validate_owid_air_quality_data(raw_records)
+    logger.info(
+        "Loaded %s valid Our World in Data PM2.5 observations.",
+        len(records),
+    )
+    return records
+
+
+def load_latest_owid_air_quality_data(
+    data_path: str | Path | None = None,
+) -> pd.DataFrame:
+    """Return each country’s latest available PM2.5 exposure and year."""
+    observations = load_owid_air_quality_data(data_path)
+    country_codes = observations["country_code"].astype("string")
+    is_aggregate = (
+        country_codes.isin(_WORLD_BANK_AGGREGATE_CODES)
+        | country_codes.str.startswith("OWID_", na=False)
+        | observations["country_name"]
+        .astype("string")
+        .str.strip()
+        .str.casefold()
+        .isin(_OWID_AGGREGATE_NAMES)
+    )
+    countries = observations.loc[~is_aggregate].copy()
+    if countries.empty:
+        raise ValueError(
+            "Our World in Data CSV contains no country-level PM2.5 observations."
+        )
+
+    countries["_country_key"] = countries["country_name"].str.casefold()
+    latest = (
+        countries.sort_values(["_country_key", "year"])
+        .drop_duplicates("_country_key", keep="last")
+        .loc[:, ["country_name", "country_code", "year", "pm25_value"]]
+        .rename(
+            columns={
+                "country_name": "Country Name",
+                "country_code": "Country Code",
+                "year": "Latest Available Year",
+                "pm25_value": "PM2.5 Value",
+            }
+        )
+        .sort_values("Country Name", key=lambda values: values.str.casefold())
+        .reset_index(drop=True)
+    )
+    return latest.loc[:, LATEST_OWID_AIR_QUALITY_COLUMNS]

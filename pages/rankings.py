@@ -20,6 +20,7 @@ DISPLAY_COLUMNS = {
     "forest_cover": "Forest Cover (% of land area)",
     "forest_cover_latest_available_year": "Forest Cover Latest Available Year",
     "air_quality": "Air Quality (PM2.5 µg/m³)",
+    "air_quality_latest_available_year": "Air Quality Latest Available Year",
     "malaria_prevalence": "Malaria Burden (%)",
     "diabetes_prevalence": "Diabetes Burden (%)",
 }
@@ -58,6 +59,9 @@ def _display_ranking(ranking_data):
                 format="%d"
             ),
             "Air Quality (PM2.5 µg/m³)": st.column_config.NumberColumn(format="%.1f"),
+            "Air Quality Latest Available Year": st.column_config.NumberColumn(
+                format="%d"
+            ),
             "Malaria Burden (%)": st.column_config.NumberColumn(format="%.1f"),
             "Diabetes Burden (%)": st.column_config.NumberColumn(format="%.1f"),
         },
@@ -81,6 +85,7 @@ country_data = load_country_data(
     use_real_world_bank_health_expenditure=True,
     use_real_world_bank_water_access=True,
     use_real_world_bank_forest_cover=True,
+    use_real_owid_air_quality=True,
 )
 life_expectancy_error = country_data.attrs.get("life_expectancy_load_error")
 if life_expectancy_error:
@@ -161,6 +166,22 @@ else:
         f"{max(population_years.values())}."
     )
 
+air_quality_error = country_data.attrs.get("air_quality_load_error")
+if air_quality_error:
+    st.warning(
+        "Our World in Data PM2.5 air quality could not be loaded; illustrative "
+        f"values are shown instead. {air_quality_error}"
+    )
+else:
+    air_quality_years = country_data.attrs.get("air_quality_latest_years", {})
+    st.caption(
+        "Our World in Data annual mean PM2.5 exposure is used for "
+        f"{len(country_data.attrs.get('air_quality_real_countries', []))} of "
+        f"{len(country_data)} countries. Latest data year: "
+        f"{max(air_quality_years.values())}. Unmatched countries retain "
+        "illustrative values."
+    )
+
 selected_label = st.selectbox("Rank countries by", options=list(RANKING_INDICATORS))
 selected_indicator = RANKING_INDICATORS[selected_label]
 ranking_data = build_ranking_data(country_data, selected_indicator)
@@ -178,6 +199,9 @@ ranking_data["water_access_latest_available_year"] = ranking_data["country"].map
 )
 ranking_data["forest_cover_latest_available_year"] = ranking_data["country"].map(
     country_data.attrs.get("forest_cover_latest_years", {})
+)
+ranking_data["air_quality_latest_available_year"] = ranking_data["country"].map(
+    country_data.attrs.get("air_quality_latest_years", {})
 )
 
 st.subheader("Global ranking")

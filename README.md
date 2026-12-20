@@ -25,6 +25,9 @@ Global Rankings
 - Rank countries by selected indicators
 - Compare GeoHealth Index performance globally
 
+Correlation Analysis
+- Explore relationships between health, environmental, and demographic indicators
+
 Disease Maps
 - Visualize communicable and non-communicable disease burdens on interactive world maps
 
@@ -49,13 +52,23 @@ Version 2
 - Disease Maps
 - Environmental Maps
 - Trend Analysis
+- Correlation Analysis
 
 Future Development
-- Correlation Analysis
 - Real WHO Data Integration
 - Additional World Bank Data Integration
 - Advanced Environmental Health Analytics
 - AI-Assisted Insights
+
+REAL-DATA INTEGRATIONS
+
+Air Quality in Country Explorer, Country Comparison, Rankings, and Correlation
+Analysis uses Our World in Data's latest available annual mean PM2.5 exposure
+from `data/environment/real_data/air_quality_owid.csv`. The latest observation
+year is displayed where applicable. Countries without a matching observation,
+or when the dataset is unavailable, retain the existing illustrative value and
+the interface explains that fallback. Replacing the air-quality input does not
+change the GeoHealth Index calculation.
 
 TECHNOLOGY STACK
 
@@ -75,12 +88,14 @@ assets/
 DISCLAIMER
 
 Country life expectancy, population, health expenditure, basic drinking water
-services, and forest cover in Country Explorer, Country Comparison, and Rankings
-use the latest available World Bank values when the datasets are available.
-Correlation Analysis also includes health expenditure, water access, and forest
-cover. Observation years are shown; unmatched values remain illustrative. Water
-access contributes to the GeoHealth Index; health expenditure and forest cover
-do not. Other bundled indicators may be illustrative examples for demonstration
+services, and forest cover use the latest available World Bank values when their
+datasets are available. Air quality in Country Explorer, Country Comparison,
+Rankings, and Correlation Analysis uses the latest available Our World in Data
+annual mean PM2.5 exposure. Observation years are shown where applicable;
+unmatched or unavailable source values remain illustrative. Water access and
+air quality remain inputs to the existing GeoHealth Index; its calculation is
+unchanged. Health expenditure and forest cover do not contribute to the index.
+Other bundled indicators may be illustrative examples for demonstration
 purposes.
 Future releases may integrate additional verified datasets from the World
 Health Organization (WHO), World Bank, and Our World in Data.

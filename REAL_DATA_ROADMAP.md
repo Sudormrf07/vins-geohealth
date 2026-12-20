@@ -1,44 +1,32 @@
 REAL DATA INTEGRATION ROADMAP
 
-PHASE 1
+COMPLETED
 
-Life Expectancy
-Source: World Bank
-Status: Integrated into Country Explorer, Country Comparison, and Rankings.
-Format and validation details: [data/demographics/real_data/README.md](data/demographics/real_data/README.md)
-
-PHASE 2
-
-Population
-Source: World Bank
-Status: Integrated into Country Explorer, Country Comparison, and Rankings.
-Latest available observation year is shown; unmatched countries retain their
-illustrative population values.
-
-PHASE 3
-
-Access to Clean Water
+✅ Life Expectancy
 Source: World Bank
 
-PHASE 4
-
-Health Expenditure
+✅ Population
 Source: World Bank
-Status: Integrated into Country Explorer, Country Comparison, Rankings, and
-Correlation Analysis. The latest reported year is displayed, and the index
-formula remains unchanged.
 
-PHASE 5
+✅ Health Expenditure
+Source: World Bank
 
-Disease Burden Indicators
-Source: WHO
+✅ Basic Drinking Water Access
+Source: World Bank
 
-PHASE 6
+✅ Forest Cover
+Source: World Bank
 
-Air Quality Indicators
+✅ Air Quality
 Source: Our World in Data
+Status: Latest annual mean PM2.5 exposure is integrated into Country Explorer,
+Country Comparison, Rankings, and Correlation Analysis. Observation years are
+shown where applicable; unmatched countries retain illustrative values.
 
-PHASE 7
+FUTURE PHASES
 
-Forest Cover
-Source: World Bank
+⬜ Malaria
+⬜ Tuberculosis
+⬜ HIV/AIDS
+⬜ Diabetes
+⬜ Cancer

@@ -14,6 +14,7 @@ TABLE_INDICATORS = (
     ("Health Expenditure (% of GDP)", "health_expenditure"),
     ("Health Expenditure Latest Year", "health_expenditure_latest_year"),
     ("Air Quality", "air_quality"),
+    ("Air Quality Latest Available Year", "air_quality_latest_available_year"),
     ("Water Access", "water_access"),
     ("Water Access Latest Available Year", "water_access_latest_available_year"),
     ("Forest Cover (% of land area)", "forest_cover"),
@@ -69,6 +70,12 @@ def build_comparison_data(
     comparison_data["forest_cover_latest_available_year"] = comparison_data[
         "country"
     ].map(forest_cover_latest_years)
+    air_quality_latest_years = country_data.attrs.get(
+        "air_quality_latest_years", {}
+    )
+    comparison_data["air_quality_latest_available_year"] = comparison_data[
+        "country"
+    ].map(air_quality_latest_years)
     comparison_data["geohealth_index"] = [
         calculate_geohealth_index(country)
         for country in comparison_data.to_dict(orient="records")
@@ -88,6 +95,7 @@ def format_indicator_value(indicator: str, value: float) -> str:
         "health_expenditure_latest_year",
         "water_access_latest_available_year",
         "forest_cover_latest_available_year",
+        "air_quality_latest_available_year",
     ):
         return "Not available" if pd.isna(value) else f"{int(value)}"
     if indicator == "health_expenditure":
@@ -132,6 +140,7 @@ country_data = load_country_data(
     use_real_world_bank_health_expenditure=True,
     use_real_world_bank_water_access=True,
     use_real_world_bank_forest_cover=True,
+    use_real_owid_air_quality=True,
 )
 life_expectancy_error = country_data.attrs.get("life_expectancy_load_error")
 if life_expectancy_error:
@@ -210,6 +219,22 @@ else:
         f"{len(country_data.attrs.get('population_real_countries', []))} of "
         f"{len(country_data)} countries. Latest data year: "
         f"{max(population_years.values())}."
+    )
+
+air_quality_error = country_data.attrs.get("air_quality_load_error")
+if air_quality_error:
+    st.warning(
+        "Our World in Data PM2.5 air quality could not be loaded; illustrative "
+        f"values are shown instead. {air_quality_error}"
+    )
+else:
+    air_quality_years = country_data.attrs.get("air_quality_latest_years", {})
+    st.caption(
+        "Our World in Data annual mean PM2.5 exposure is used for "
+        f"{len(country_data.attrs.get('air_quality_real_countries', []))} of "
+        f"{len(country_data)} countries. Latest data year: "
+        f"{max(air_quality_years.values())}. Unmatched countries retain "
+        "illustrative values."
     )
 
 countries = country_data["country"].tolist()

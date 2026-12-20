@@ -17,6 +17,7 @@ country_data = load_country_data(
     use_real_world_bank_health_expenditure=True,
     use_real_world_bank_water_access=True,
     use_real_world_bank_forest_cover=True,
+    use_real_owid_air_quality=True,
 )
 life_expectancy_error = country_data.attrs.get("life_expectancy_load_error")
 if life_expectancy_error:
@@ -97,6 +98,22 @@ else:
         f"{max(population_years.values())}."
     )
 
+air_quality_error = country_data.attrs.get("air_quality_load_error")
+if air_quality_error:
+    st.warning(
+        "Our World in Data PM2.5 air quality could not be loaded; illustrative "
+        f"values are shown instead. {air_quality_error}"
+    )
+else:
+    air_quality_years = country_data.attrs.get("air_quality_latest_years", {})
+    st.caption(
+        "Our World in Data annual mean PM2.5 exposure is used for "
+        f"{len(country_data.attrs.get('air_quality_real_countries', []))} of "
+        f"{len(country_data)} countries. Latest data year: "
+        f"{max(air_quality_years.values())}. Unmatched countries retain "
+        "illustrative values."
+    )
+
 countries = country_data["country"].tolist()
 selected_country = st.selectbox("Select a country", countries)
 country = country_data.loc[country_data["country"] == selected_country].iloc[0]
@@ -163,6 +180,16 @@ forest_cover_latest_year = country_data.attrs.get(
 if forest_cover_latest_year is not None:
     metrics.append(
         ("Forest Cover Latest Available Year", str(forest_cover_latest_year))
+    )
+air_quality_latest_year = country_data.attrs.get(
+    "air_quality_latest_years", {}
+).get(selected_country)
+if air_quality_latest_year is not None:
+    metrics.append(("Air Quality Latest Available Year", str(air_quality_latest_year)))
+else:
+    st.info(
+        f"No Our World in Data PM2.5 observation is available for {selected_country}; "
+        "the displayed air-quality value is illustrative."
     )
 
 for offset in range(0, len(metrics), 3):

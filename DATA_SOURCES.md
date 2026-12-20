@@ -39,6 +39,17 @@ Analysis uses the latest available value from World Bank indicator
 accompanied by their latest observation year. Forest cover is not included in
 the GeoHealth Index.
 
+Air quality in Country Explorer, Country Comparison, Rankings, and Correlation
+Analysis uses the latest available country-level value from Our World in Data's
+annual mean PM2.5 exposure dataset. The source file is
+`data/environment/real_data/air_quality_owid.csv`. Values are PM2.5 mean annual
+exposure in µg/m³, and the latest observation year is displayed where
+applicable. Country Explorer, Country Comparison, Rankings, and Correlation
+Analysis opt into this integration. Unmatched countries retain their existing
+illustrative air-quality value; if the dataset is missing or invalid, all
+existing values are retained and a warning is shown. Air quality remains an
+input to the existing GeoHealth Index; its formula is unchanged.
+
 Other country indicators, environmental values, and disease-map values remain
 illustrative unless explicitly documented otherwise. They are not intended to
 represent official statistics.
@@ -90,7 +101,6 @@ Our World in Data
 
 Potential indicators:
 
-- Air Quality
 - Environmental Trends
 - Climate Metrics
 
@@ -177,6 +187,26 @@ year appears with country details, in comparison and ranking tables, and in
 correlation scatter hover data. Unmatched countries retain illustrative forest
 cover values; absent or invalid source data triggers a visible warning and
 keeps those fallback values. Forest cover does not affect the GeoHealth Index.
+
+AIR QUALITY INTEGRATION
+
+`utils.data_loader.load_owid_air_quality_data()` parses the long-format
+Our World in Data source and normalizes it to country name, country code, year,
+and PM2.5 value. Missing country codes are accepted; missing identifiers or
+years and missing, nonnumeric, non-finite, or negative measurements are
+skipped. Identical duplicate country-year observations are collapsed, while
+conflicting duplicates are rejected. The latest-value loader excludes known
+regional, income, and OWID aggregate entities and returns Country Name,
+Country Code, Latest Available Year, and PM2.5 Value.
+
+Country Explorer, Country Comparison, Rankings, and Correlation Analysis opt
+into the integration. Matching values replace existing illustrative air-quality
+values by country name; unmatched countries keep their values. Latest years are
+shown in country details, comparison and ranking tables, and correlation
+scatter hover data. A missing, invalid, or non-matching source produces a
+user-facing warning and preserves the illustrative values. This changes only
+the air-quality input data; GeoHealth Index weights and scoring anchors remain
+unchanged.
 
 FUTURE IMPROVEMENTS
 

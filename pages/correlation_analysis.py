@@ -20,12 +20,14 @@ country_data = load_country_data(
     use_real_world_bank_health_expenditure=True,
     use_real_world_bank_water_access=True,
     use_real_world_bank_forest_cover=True,
+    use_real_owid_air_quality=True,
 )
 is_sample_data = country_data.attrs.get("is_sample_data", False)
 if is_sample_data:
     st.caption(
-        "Illustrative sample data is shown until a real country dataset is "
-        "available. Correlation does not imply causation."
+        "The country set is illustrative. Available real indicator data replaces "
+        "matching values; unmatched values remain illustrative. Correlation does "
+        "not imply causation."
     )
 else:
     st.caption("Correlations describe association, not causation.")
@@ -77,6 +79,22 @@ else:
         f"{len(country_data.attrs.get('forest_cover_real_countries', []))} of "
         f"{len(country_data)} countries. Latest reported year: "
         f"{max(forest_cover_years.values())}. Unmatched countries retain "
+        "illustrative values."
+    )
+
+air_quality_error = country_data.attrs.get("air_quality_load_error")
+if air_quality_error:
+    st.warning(
+        "Our World in Data PM2.5 air quality could not be loaded; illustrative "
+        f"values are shown instead. {air_quality_error}"
+    )
+else:
+    air_quality_years = country_data.attrs.get("air_quality_latest_years", {})
+    st.caption(
+        "Our World in Data annual mean PM2.5 exposure is used for "
+        f"{len(country_data.attrs.get('air_quality_real_countries', []))} of "
+        f"{len(country_data)} countries. Latest data year: "
+        f"{max(air_quality_years.values())}. Unmatched countries retain "
         "illustrative values."
     )
 
@@ -140,6 +158,11 @@ if "forest_cover" in (x_indicator, y_indicator) and not forest_cover_error:
         country_data.attrs.get("forest_cover_latest_years", {})
     )
     hover_data.append("forest_cover_latest_available_year")
+if "air_quality" in (x_indicator, y_indicator) and not air_quality_error:
+    plot_data["air_quality_latest_available_year"] = plot_data["country"].map(
+        country_data.attrs.get("air_quality_latest_years", {})
+    )
+    hover_data.append("air_quality_latest_available_year")
 
 figure = px.scatter(
     plot_data,
@@ -153,6 +176,7 @@ figure = px.scatter(
         "health_expenditure_latest_year": "Health Expenditure Latest Year",
         "water_access_latest_available_year": "Water Access Latest Available Year",
         "forest_cover_latest_available_year": "Forest Cover Latest Available Year",
+        "air_quality_latest_available_year": "Air Quality Latest Available Year",
     },
     title=(
         f"{indicator_labels[x_indicator]} and "
@@ -173,6 +197,13 @@ st.caption(f"Based on {result.observations} countries with complete indicator va
 
 st.info(
     build_correlation_interpretation(
-        x_indicator, y_indicator, result, is_sample_data
+        x_indicator,
+        y_indicator,
+        result,
+        is_sample_data
+        and not any(
+            country_data.attrs.get(f"{indicator}_real_countries")
+            for indicator in (x_indicator, y_indicator)
+        ),
     )
 )
